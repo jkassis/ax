@@ -345,6 +345,7 @@ func BuildActorTemplate(atespace, name, image, runnerVolumeImage string, envMap 
 					Path: "/readyz",
 					Port: 80,
 				},
+				TimeoutSeconds: 600,
 			},
 			SecurityContext: &ateapipb.SecurityContext{
 				Capabilities: &ateapipb.Capabilities{

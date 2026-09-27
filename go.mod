@@ -78,4 +78,4 @@ tool (
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )
 
-replace github.com/agent-substrate/substrate => github.com/jkassis/substrate v0.0.0-20260927195745-db6977a7b64f
+replace github.com/agent-substrate/substrate => github.com/jkassis/substrate v0.2.1-0.20260927195355-e4a4cd207f97
