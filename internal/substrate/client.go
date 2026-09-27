@@ -857,3 +857,29 @@ func (c *Client) DeleteTag(ctx context.Context, atespace, tagName string) error 
 	}
 	return nil
 }
+
+func egressRules(allowlist *v1alpha1.EgressAllowlist) ([]*ateapipb.EgressRule, error) {
+	var rules []*ateapipb.EgressRule
+	if allowlist != nil {
+		for i, h := range allowlist.Hosts {
+			if h == nil || h.Host == "" {
+				return nil, fmt.Errorf("egress allowlist host %d is empty", i)
+			}
+			if h.Port < 1 || h.Port > 65535 {
+				return nil, fmt.Errorf("egress allowlist host %q has invalid port %d", h.Host, h.Port)
+			}
+			rule := &ateapipb.EgressRule{Ports: []int32{h.Port}}
+			switch {
+			case h.Host == "*" || h.Host == "0.0.0.0/0" || h.Host == "::/0":
+				rule.Public = &emptypb.Empty{}
+			case strings.Contains(h.Host, "/"):
+				rule.Cidrs = &ateapipb.CIDRRule{Cidrs: []string{h.Host}}
+			default:
+				rule.Hostnames = &ateapipb.HostnameRule{Patterns: []string{h.Host}}
+			}
+			rules = append(rules, rule)
+		}
+	}
+
+	return rules, nil
+}
