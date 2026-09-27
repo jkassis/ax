@@ -361,6 +361,13 @@ func BuildActorTemplate(atespace, name, image, runnerVolumeImage string, envMap 
 				Name:      RunnerVolumeName,
 				MountPath: v1alpha1.RunnerMountPath,
 			}},
+			SecurityContext: &ateapipb.SecurityContext{
+				Capabilities:           &ateapipb.Capabilities{Drop: []string{"ALL"}},
+				RunAsUser:              65532,
+				RunAsGroup:             65532,
+				ReadOnlyRootFilesystem: true,
+				NoNewPrivileges:        true,
+			},
 		}},
 		Volumes: []*ateapipb.Volume{{
 			Name:       "workspace",
