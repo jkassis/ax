@@ -36,6 +36,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	AX_GetTask_FullMethodName         = "/ax.v1alpha1.AX/GetTask"
 	AX_ListTasks_FullMethodName       = "/ax.v1alpha1.AX/ListTasks"
+	AX_UpdateTask_FullMethodName      = "/ax.v1alpha1.AX/UpdateTask"
 	AX_CreateTask_FullMethodName      = "/ax.v1alpha1.AX/CreateTask"
 	AX_DeleteTask_FullMethodName      = "/ax.v1alpha1.AX/DeleteTask"
 	AX_SuspendTask_FullMethodName     = "/ax.v1alpha1.AX/SuspendTask"
@@ -64,6 +65,9 @@ type AXClient interface {
 	// Tasks
 	GetTask(ctx context.Context, in *GetTaskRequest, opts ...grpc.CallOption) (*Task, error)
 	ListTasks(ctx context.Context, in *ListTasksRequest, opts ...grpc.CallOption) (*ListTasksResponse, error)
+	// UpdateTask preserves the deployed mutable-task API.
+	UpdateTask(ctx context.Context, in *UpdateTaskRequest, opts ...grpc.CallOption) (*Task, error)
+	// CreateTask is the immutable-create API used by newer clients.
 	CreateTask(ctx context.Context, in *CreateTaskRequest, opts ...grpc.CallOption) (*Task, error)
 	DeleteTask(ctx context.Context, in *DeleteTaskRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	SuspendTask(ctx context.Context, in *SuspendTaskRequest, opts ...grpc.CallOption) (*Task, error)
@@ -108,6 +112,16 @@ func (c *aXClient) ListTasks(ctx context.Context, in *ListTasksRequest, opts ...
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListTasksResponse)
 	err := c.cc.Invoke(ctx, AX_ListTasks_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *aXClient) UpdateTask(ctx context.Context, in *UpdateTaskRequest, opts ...grpc.CallOption) (*Task, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Task)
+	err := c.cc.Invoke(ctx, AX_UpdateTask_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -293,6 +307,9 @@ type AXServer interface {
 	// Tasks
 	GetTask(context.Context, *GetTaskRequest) (*Task, error)
 	ListTasks(context.Context, *ListTasksRequest) (*ListTasksResponse, error)
+	// UpdateTask preserves the deployed mutable-task API.
+	UpdateTask(context.Context, *UpdateTaskRequest) (*Task, error)
+	// CreateTask is the immutable-create API used by newer clients.
 	CreateTask(context.Context, *CreateTaskRequest) (*Task, error)
 	DeleteTask(context.Context, *DeleteTaskRequest) (*emptypb.Empty, error)
 	SuspendTask(context.Context, *SuspendTaskRequest) (*Task, error)
@@ -324,28 +341,31 @@ type AXServer interface {
 type UnimplementedAXServer struct{}
 
 func (UnimplementedAXServer) GetTask(context.Context, *GetTaskRequest) (*Task, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetTask not implemented")
+	return nil, status.Errorf(codes.Unimplemented, "method GetTask not implemented")
 }
 func (UnimplementedAXServer) ListTasks(context.Context, *ListTasksRequest) (*ListTasksResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListTasks not implemented")
+	return nil, status.Errorf(codes.Unimplemented, "method ListTasks not implemented")
+}
+func (UnimplementedAXServer) UpdateTask(context.Context, *UpdateTaskRequest) (*Task, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateTask not implemented")
 }
 func (UnimplementedAXServer) CreateTask(context.Context, *CreateTaskRequest) (*Task, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateTask not implemented")
+	return nil, status.Errorf(codes.Unimplemented, "method CreateTask not implemented")
 }
 func (UnimplementedAXServer) DeleteTask(context.Context, *DeleteTaskRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteTask not implemented")
 }
 func (UnimplementedAXServer) SuspendTask(context.Context, *SuspendTaskRequest) (*Task, error) {
-	return nil, status.Error(codes.Unimplemented, "method SuspendTask not implemented")
+	return nil, status.Errorf(codes.Unimplemented, "method SuspendTask not implemented")
 }
 func (UnimplementedAXServer) ResumeTask(context.Context, *ResumeTaskRequest) (*Task, error) {
-	return nil, status.Error(codes.Unimplemented, "method ResumeTask not implemented")
+	return nil, status.Errorf(codes.Unimplemented, "method ResumeTask not implemented")
 }
 func (UnimplementedAXServer) GetWorkspace(context.Context, *GetWorkspaceRequest) (*Workspace, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetWorkspace not implemented")
+	return nil, status.Errorf(codes.Unimplemented, "method GetWorkspace not implemented")
 }
 func (UnimplementedAXServer) ListWorkspaces(context.Context, *ListWorkspacesRequest) (*ListWorkspacesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListWorkspaces not implemented")
+	return nil, status.Errorf(codes.Unimplemented, "method ListWorkspaces not implemented")
 }
 func (UnimplementedAXServer) CreateWorkspace(context.Context, *CreateWorkspaceRequest) (*Workspace, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateWorkspace not implemented")
@@ -369,13 +389,13 @@ func (UnimplementedAXServer) DeleteGateway(context.Context, *DeleteGatewayReques
 	return nil, status.Error(codes.Unimplemented, "method DeleteGateway not implemented")
 }
 func (UnimplementedAXServer) GetModel(context.Context, *GetModelRequest) (*Model, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetModel not implemented")
+	return nil, status.Errorf(codes.Unimplemented, "method GetModel not implemented")
 }
 func (UnimplementedAXServer) ListModels(context.Context, *ListModelsRequest) (*ListModelsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListModels not implemented")
+	return nil, status.Errorf(codes.Unimplemented, "method ListModels not implemented")
 }
 func (UnimplementedAXServer) UpdateModel(context.Context, *UpdateModelRequest) (*Model, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateModel not implemented")
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateModel not implemented")
 }
 func (UnimplementedAXServer) DeleteModel(context.Context, *DeleteModelRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteModel not implemented")
@@ -391,7 +411,7 @@ type UnsafeAXServer interface {
 }
 
 func RegisterAXServer(s grpc.ServiceRegistrar, srv AXServer) {
-	// If the following call panics, it indicates UnimplementedAXServer was
+	// If the following call pancis, it indicates UnimplementedAXServer was
 	// embedded by pointer and is nil.  This will cause panics if an
 	// unimplemented method is ever invoked, so we test this at initialization
 	// time to prevent it from happening at runtime later due to I/O.
@@ -433,6 +453,24 @@ func _AX_ListTasks_Handler(srv interface{}, ctx context.Context, dec func(interf
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AXServer).ListTasks(ctx, req.(*ListTasksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AX_UpdateTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateTaskRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AXServer).UpdateTask(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AX_UpdateTask_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AXServer).UpdateTask(ctx, req.(*UpdateTaskRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -759,6 +797,10 @@ var AX_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AX_ListTasks_Handler,
 		},
 		{
+			MethodName: "UpdateTask",
+			Handler:    _AX_UpdateTask_Handler,
+		},
+		{
 			MethodName: "CreateTask",
 			Handler:    _AX_CreateTask_Handler,
 		},
@@ -773,6 +815,22 @@ var AX_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ResumeTask",
 			Handler:    _AX_ResumeTask_Handler,
+		},
+		{
+			MethodName: "GetGateway",
+			Handler:    _AX_GetGateway_Handler,
+		},
+		{
+			MethodName: "ListGateways",
+			Handler:    _AX_ListGateways_Handler,
+		},
+		{
+			MethodName: "UpdateGateway",
+			Handler:    _AX_UpdateGateway_Handler,
+		},
+		{
+			MethodName: "DeleteGateway",
+			Handler:    _AX_DeleteGateway_Handler,
 		},
 		{
 			MethodName: "GetWorkspace",

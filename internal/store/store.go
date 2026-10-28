@@ -41,6 +41,11 @@ type Store interface {
 	UpdateTaskStatus(ctx context.Context, atespace, name string, status *v1alpha1.TaskStatus) error
 	DeleteTask(ctx context.Context, atespace, name string) error
 
+	SaveGateway(ctx context.Context, gw *v1alpha1.Gateway) error
+	GetGateway(ctx context.Context, atespace, name string) (*v1alpha1.Gateway, error)
+	ListGateways(ctx context.Context, atespace string) ([]*v1alpha1.Gateway, error)
+	DeleteGateway(ctx context.Context, atespace, name string) error
+
 	SaveWorkspace(ctx context.Context, ws *v1alpha1.Workspace) error
 	GetWorkspace(ctx context.Context, atespace, name string) (*v1alpha1.Workspace, error)
 	ListWorkspaces(ctx context.Context, atespace string, limit, offset int64) ([]*v1alpha1.Workspace, error)

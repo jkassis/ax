@@ -32,6 +32,9 @@ service AX {
   // Tasks
   rpc GetTask(GetTaskRequest) returns (Task);
   rpc ListTasks(ListTasksRequest) returns (ListTasksResponse);
+  // UpdateTask preserves the deployed mutable-task API.
+  rpc UpdateTask(UpdateTaskRequest) returns (Task);
+  // CreateTask is the immutable-create API used by newer clients.
   rpc CreateTask(CreateTaskRequest) returns (Task);
   rpc DeleteTask(DeleteTaskRequest) returns (google.protobuf.Empty);
   rpc SuspendTask(SuspendTaskRequest) returns (Task);
