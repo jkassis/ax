@@ -143,6 +143,7 @@ Ready-to-run agent images, such as Antigravity, are published from [agentexecuto
 | [Architecture](DESIGN.md) | Understand how the control plane fits together, plus the [API reference](DESIGN.md#api-reference). |
 | [Development](docs/development.md) | Build and run AX from source, run the end-to-end tour, and test changes. |
 | [Roadmap](docs/roadmap.md) | See planned milestones across core specs, actor architecture, agentic environments, and governance. |
+| [Product integration](docs/product-integration.md) | Integrate product-owned sessions with AX tasks without moving product policy or model credentials into AX. |
 
 ## CLI usage
 
