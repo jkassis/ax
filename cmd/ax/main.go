@@ -252,6 +252,8 @@ Available Commands:
   apply -f <file|url>     Apply resources (tasks, workspaces, gateways, models) from a file, URL, or stdin
   get tasks               List tasks
   get task <name>         Get a specific task
+  get gateways            List gateways
+  get gateway <name>      Get a specific gateway
   get workspaces          List workspaces
   get workspace <name>    Get a specific workspace
   get gateways            List gateways
@@ -259,6 +261,7 @@ Available Commands:
   get models              List models
   get model <name>        Get a specific model
   describe task <name>    Show detailed information about a task
+  describe gateway <name> Show detailed information about a gateway
   describe workspace <name> Show detailed information about a workspace
   describe gateway <name> Show detailed information about a gateway
   describe model <name>   Show detailed information about a model
@@ -268,6 +271,7 @@ Available Commands:
   resume task <name>      Resume execution of a suspended task
   promote task <name> --to <context> Promote a task to another cluster
   delete task <name>      Delete a task
+  delete gateway <name>   Delete a gateway
   delete workspace <name> Delete a workspace
   delete gateway <name>   Delete a gateway
   delete model <name>     Delete a model
@@ -374,6 +378,19 @@ func applyDocument(ctx context.Context, client v1alpha1.AXClient, doc *yaml.Node
 			return "", "", "", err
 		}
 		return head.Kind, res.GetMetadata().GetName(), "created", nil
+
+	case v1alpha1.KindGateway:
+		var gateway v1alpha1.Gateway
+		if err := doc.Decode(&gateway); err != nil {
+			return "", "", "", err
+		}
+		existing, err := client.GetGateway(ctx, &v1alpha1.GetGatewayRequest{Atespace: gateway.GetMetadata().GetAtespace(), Name: gateway.GetMetadata().GetName()})
+		outcome, err := applyOutcome(err, existing.GetSpec(), gateway.GetSpec())
+		if err != nil {
+			return "", "", "", err
+		}
+		res, err := client.UpdateGateway(ctx, &v1alpha1.UpdateGatewayRequest{Gateway: &gateway})
+		return head.Kind, res.GetMetadata().GetName(), outcome, err
 
 	case v1alpha1.KindWorkspace:
 		var ws v1alpha1.Workspace
@@ -786,6 +803,8 @@ func deleteResource(ctx context.Context, client v1alpha1.AXClient, kind, atespac
 	switch kind {
 	case v1alpha1.KindTask:
 		_, err = client.DeleteTask(ctx, &v1alpha1.DeleteTaskRequest{Atespace: atespace, Name: name})
+	case v1alpha1.KindGateway:
+		_, err = client.DeleteGateway(ctx, &v1alpha1.DeleteGatewayRequest{Atespace: atespace, Name: name})
 	case v1alpha1.KindWorkspace:
 		_, err = client.DeleteWorkspace(ctx, &v1alpha1.DeleteWorkspaceRequest{Atespace: atespace, Name: name})
 	case v1alpha1.KindGateway:
@@ -809,6 +828,8 @@ func normalizeKind(kind string) (string, error) {
 	switch strings.ToLower(strings.TrimSuffix(kind, "s")) {
 	case "task":
 		return v1alpha1.KindTask, nil
+	case "gateway":
+		return v1alpha1.KindGateway, nil
 	case "workspace":
 		return v1alpha1.KindWorkspace, nil
 	case "gateway":
