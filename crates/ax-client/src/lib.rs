@@ -46,6 +46,23 @@ impl AgentAxClient {
         })
     }
 
+    pub async fn running(&self, atespace: &str, task_name: &str) -> Result<Option<RuntimeLocator>> {
+        validate_ax_name(atespace)?;
+        validate_ax_name(task_name)?;
+        let mut client = self.client.clone();
+        match client
+            .get_task(self.request(GetTaskRequest {
+                atespace: atespace.into(),
+                name: task_name.into(),
+            }))
+            .await
+        {
+            Ok(response) => Ok(running_locator(atespace, task_name, &response.into_inner())),
+            Err(status) if status.code() == Code::NotFound => Ok(None),
+            Err(status) => Err(status).context("inspect AX task"),
+        }
+    }
+
     pub async fn ensure(
         &self,
         atespace: &str,
@@ -133,12 +150,6 @@ impl AgentAxClient {
             status: None,
         };
         let mut client = self.client.clone();
-        client
-            .update_gateway(self.request(UpdateGatewayRequest {
-                gateway: Some(gateway),
-            }))
-            .await
-            .context("apply AX gateway")?;
         match client
             .get_task(self.request(GetTaskRequest {
                 atespace: atespace.into(),
@@ -148,14 +159,8 @@ impl AgentAxClient {
         {
             Ok(response) => {
                 let existing = response.into_inner();
-                if let Some(status) = existing.status.as_ref() {
-                    if status.phase == "Running" && validate_ax_name(&status.actor).is_ok() {
-                        return Ok(RuntimeLocator {
-                            atespace: atespace.into(),
-                            task: task_name.into(),
-                            actor: status.actor.clone(),
-                        });
-                    }
+                if let Some(locator) = running_locator(atespace, task_name, &existing) {
+                    return Ok(locator);
                 }
                 client
                     .delete_task(self.request(DeleteTaskRequest {
@@ -169,6 +174,13 @@ impl AgentAxClient {
             Err(status) if status.code() == Code::NotFound => {}
             Err(status) => return Err(status).context("inspect AX task"),
         }
+        // A running actor retains the gateway rules paired with its environment.
+        client
+            .update_gateway(self.request(UpdateGatewayRequest {
+                gateway: Some(gateway),
+            }))
+            .await
+            .context("apply AX gateway")?;
         let mut current = match client
             .update_task(self.request(UpdateTaskRequest { task: Some(task) }))
             .await
@@ -310,6 +322,15 @@ impl AgentAxClient {
     }
 }
 
+fn running_locator(atespace: &str, task_name: &str, task: &Task) -> Option<RuntimeLocator> {
+    let status = task.status.as_ref()?;
+    (status.phase == "Running" && validate_ax_name(&status.actor).is_ok()).then(|| RuntimeLocator {
+        atespace: atespace.into(),
+        task: task_name.into(),
+        actor: status.actor.clone(),
+    })
+}
+
 fn uncertain_mutation(code: Code) -> bool {
     matches!(
         code,
@@ -357,6 +378,29 @@ mod tests {
             actor: "actor-one".into(),
         };
         assert_eq!(locator.upstream(), "ax://coach-user/actor-one/");
+    }
+
+    #[test]
+    fn only_running_tasks_with_valid_actors_can_be_reused() {
+        let mut task = Task::default();
+        assert!(running_locator("coach-user", "session-one", &task).is_none());
+        task.status = Some(wire::TaskStatus {
+            phase: "Running".into(),
+            actor: "actor-one".into(),
+            ..Default::default()
+        });
+        assert_eq!(
+            running_locator("coach-user", "session-one", &task)
+                .unwrap()
+                .actor,
+            "actor-one"
+        );
+        task.status.as_mut().unwrap().actor = "bad/name".into();
+        assert!(running_locator("coach-user", "session-one", &task).is_none());
+        let status = task.status.as_mut().unwrap();
+        status.actor = "actor-one".into();
+        status.phase = "Terminating".into();
+        assert!(running_locator("coach-user", "session-one", &task).is_none());
     }
 
     #[test]
