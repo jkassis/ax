@@ -30,6 +30,7 @@ type mockAXClient struct {
 	v1alpha1.AXClient
 	createTaskFn      func(ctx context.Context, in *v1alpha1.CreateTaskRequest, opts ...grpc.CallOption) (*v1alpha1.Task, error)
 	getGatewayFn      func(ctx context.Context, in *v1alpha1.GetGatewayRequest, opts ...grpc.CallOption) (*v1alpha1.Gateway, error)
+	createGatewayFn   func(ctx context.Context, in *v1alpha1.CreateGatewayRequest, opts ...grpc.CallOption) (*v1alpha1.Gateway, error)
 	updateGatewayFn   func(ctx context.Context, in *v1alpha1.UpdateGatewayRequest, opts ...grpc.CallOption) (*v1alpha1.Gateway, error)
 	getWorkspaceFn    func(ctx context.Context, in *v1alpha1.GetWorkspaceRequest, opts ...grpc.CallOption) (*v1alpha1.Workspace, error)
 	createWorkspaceFn func(ctx context.Context, in *v1alpha1.CreateWorkspaceRequest, opts ...grpc.CallOption) (*v1alpha1.Workspace, error)
@@ -47,6 +48,13 @@ func (m *mockAXClient) UpdateGateway(ctx context.Context, in *v1alpha1.UpdateGat
 		return m.updateGatewayFn(ctx, in, opts...)
 	}
 	return m.AXClient.UpdateGateway(ctx, in, opts...)
+}
+
+func (m *mockAXClient) CreateGateway(ctx context.Context, in *v1alpha1.CreateGatewayRequest, opts ...grpc.CallOption) (*v1alpha1.Gateway, error) {
+	if m.createGatewayFn != nil {
+		return m.createGatewayFn(ctx, in, opts...)
+	}
+	return m.AXClient.CreateGateway(ctx, in, opts...)
 }
 
 func (m *mockAXClient) CreateTask(ctx context.Context, in *v1alpha1.CreateTaskRequest, opts ...grpc.CallOption) (*v1alpha1.Task, error) {
@@ -278,33 +286,34 @@ metadata:
   name: session-gateway
   atespace: product
 spec:
-  listeners:
-    - name: http
-      port: 8080
-      protocol: HTTP
+  egress:
+    - https:
+        hostnames: ["api.example.com"]
+        ports:
+          numbers: [443]
 `
 	var node yaml.Node
 	if err := yaml.Unmarshal([]byte(manifestYAML), &node); err != nil {
 		t.Fatalf("failed to parse YAML: %v", err)
 	}
 
-	updated := false
+	created := false
 	client := &mockAXClient{
 		getGatewayFn: func(context.Context, *v1alpha1.GetGatewayRequest, ...grpc.CallOption) (*v1alpha1.Gateway, error) {
 			return nil, status.Error(codes.NotFound, "gateway not found")
 		},
-		updateGatewayFn: func(_ context.Context, in *v1alpha1.UpdateGatewayRequest, _ ...grpc.CallOption) (*v1alpha1.Gateway, error) {
-			updated = true
+		createGatewayFn: func(_ context.Context, in *v1alpha1.CreateGatewayRequest, _ ...grpc.CallOption) (*v1alpha1.Gateway, error) {
+			created = true
 			return in.Gateway, nil
 		},
 	}
 
-	kind, name, outcome, err := applyDocument(context.Background(), client, node.Content[0])
+	kind, name, outcome, err := applyDocument(context.Background(), client, node.Content[0], nil)
 	if err != nil {
 		t.Fatalf("expected Gateway apply to succeed, got: %v", err)
 	}
-	if !updated {
-		t.Fatal("expected UpdateGateway to be called")
+	if !created {
+		t.Fatal("expected CreateGateway to be called")
 	}
 	if kind != v1alpha1.KindGateway || name != "session-gateway" || outcome != "created" {
 		t.Fatalf("expected Gateway/session-gateway created, got %s/%s %s", kind, name, outcome)

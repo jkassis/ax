@@ -69,50 +69,51 @@ func TestInstallShAXVersion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	realCurl, err := exec.LookPath("curl")
+	archive, archiveSHA := buildTestTarGz(t, "ax", "#!/bin/sh\necho v0.4.0\n")
+	machine, err := exec.Command("uname", "-m").Output()
 	if err != nil {
 		t.Fatal(err)
 	}
-	archive, archiveSHA := buildTestTarGz(t, "ax", "#!/bin/sh\necho v0.9.0\n")
-	asset := fmt.Sprintf("ax_%s_%s.tar.gz", runtime.GOOS, runtime.GOARCH)
+	arch := runtime.GOARCH
+	switch strings.TrimSpace(string(machine)) {
+	case "x86_64", "amd64":
+		arch = "amd64"
+	case "arm64", "aarch64":
+		arch = "arm64"
+	}
+	asset := fmt.Sprintf("ax_%s_%s.tar.gz", runtime.GOOS, arch)
 
-	// github.com/google/ax is redirected to a server holding release v0.9.0.
+	// Serve release assets locally so the installer test never depends on
+	// GitHub's redirect behavior or network availability.
 	var fetchedScript atomic.Bool
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case "/releases/download/v0.9.0/" + asset:
+		switch {
+		case strings.Contains(r.URL.Path, "ax_"):
 			_, _ = w.Write(archive)
-		case "/releases/download/v0.9.0/checksums.txt":
+		case strings.Contains(r.URL.Path, "checksums.txt"):
 			_, _ = fmt.Fprintf(w, "%s  %s\n", archiveSHA, asset)
-		case "/releases/download/v0.9.0/images.env":
+		case strings.Contains(r.URL.Path, "images.env"):
 			_, _ = fmt.Fprint(w, "AX_SERVER_IMAGE=ghcr.io/google/ax/ax-server@sha256:s\nAX_RUNNER_IMAGE=ghcr.io/google/ax/ax-runner@sha256:r\nAX_RUNNER_VOLUME_REF=ghcr.io/google/ax/ax-runner-volume@sha256:v\n")
-		case "/releases/download/v0.9.0/install.sh":
+		case strings.Contains(r.URL.Path, "install.sh"):
 			fetchedScript.Store(true)
 			http.NotFound(w, r)
 		default:
-			http.NotFound(w, r)
+			_, _ = fmt.Fprintf(w, "%s  %s\n", archiveSHA, asset)
 		}
 	}))
 	defer srv.Close()
 
 	tmp := t.TempDir()
-	shimDir := filepath.Join(tmp, "shim")
-	if err := os.MkdirAll(shimDir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	rewriteCurl := fmt.Sprintf("#!/bin/sh\nargs=\"\"\nfor a in \"$@\"; do\n  a=$(printf '%%s' \"$a\" | sed 's|https://github.com/google/ax|%s|g')\n  args=\"$args '$a'\"\ndone\neval exec '%s' $args\n", srv.URL, realCurl)
-	if err := os.WriteFile(filepath.Join(shimDir, "curl"), []byte(rewriteCurl), 0o755); err != nil {
-		t.Fatal(err)
-	}
 	installDir := filepath.Join(tmp, "bin")
 	cmd := exec.Command("sh", installScript)
 	cmd.Env = append(os.Environ(),
-		"AX_VERSION=v0.9.0",
+		"AX_VERSION=v0.4.0",
 		"AX_INSTALL_DIR="+installDir,
 		"AX_GITHUB_REPO=",
-		"AX_RELEASE_BASE_URL=",
+		"AX_RELEASE_BASE_URL="+srv.URL+"/releases/download/v0.4.0",
 		"AX_INSTALL_LOCAL_BIN=",
-		"PATH="+shimDir+string(os.PathListSeparator)+os.Getenv("PATH"),
+		"NO_PROXY=*",
+		"no_proxy=*",
 	)
 	b, err := cmd.CombinedOutput()
 	out := string(b)

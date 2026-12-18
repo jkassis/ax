@@ -379,19 +379,6 @@ func applyDocument(ctx context.Context, client v1alpha1.AXClient, doc *yaml.Node
 		}
 		return head.Kind, res.GetMetadata().GetName(), "created", nil
 
-	case v1alpha1.KindGateway:
-		var gateway v1alpha1.Gateway
-		if err := doc.Decode(&gateway); err != nil {
-			return "", "", "", err
-		}
-		existing, err := client.GetGateway(ctx, &v1alpha1.GetGatewayRequest{Atespace: gateway.GetMetadata().GetAtespace(), Name: gateway.GetMetadata().GetName()})
-		outcome, err := applyOutcome(err, existing.GetSpec(), gateway.GetSpec())
-		if err != nil {
-			return "", "", "", err
-		}
-		res, err := client.UpdateGateway(ctx, &v1alpha1.UpdateGatewayRequest{Gateway: &gateway})
-		return head.Kind, res.GetMetadata().GetName(), outcome, err
-
 	case v1alpha1.KindWorkspace:
 		var ws v1alpha1.Workspace
 		if err := doc.Decode(&ws); err != nil {
@@ -807,8 +794,6 @@ func deleteResource(ctx context.Context, client v1alpha1.AXClient, kind, atespac
 		_, err = client.DeleteGateway(ctx, &v1alpha1.DeleteGatewayRequest{Atespace: atespace, Name: name})
 	case v1alpha1.KindWorkspace:
 		_, err = client.DeleteWorkspace(ctx, &v1alpha1.DeleteWorkspaceRequest{Atespace: atespace, Name: name})
-	case v1alpha1.KindGateway:
-		_, err = client.DeleteGateway(ctx, &v1alpha1.DeleteGatewayRequest{Atespace: atespace, Name: name})
 	case v1alpha1.KindModel:
 		_, err = client.DeleteModel(ctx, &v1alpha1.DeleteModelRequest{Atespace: atespace, Name: name})
 	default:
@@ -832,8 +817,6 @@ func normalizeKind(kind string) (string, error) {
 		return v1alpha1.KindGateway, nil
 	case "workspace":
 		return v1alpha1.KindWorkspace, nil
-	case "gateway":
-		return v1alpha1.KindGateway, nil
 	case "model":
 		return v1alpha1.KindModel, nil
 	case "":

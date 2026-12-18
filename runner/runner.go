@@ -268,10 +268,7 @@ func runTask(ctx context.Context, cfg Config, metaServer *metadata.Server, task 
 	}
 
 	cmd := exec.Command(cmdArgs[0], cmdArgs[1:]...)
-	cmd.Dir = cfg.Task.GetSpec().GetWorkingDirectory()
-	if cmd.Dir == "" {
-		cmd.Dir = wsPath
-	}
+	cmd.Dir = taskWorkspacePath(cfg.Task)
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr

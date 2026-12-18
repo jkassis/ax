@@ -12,14 +12,17 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-package v1alpha1
+package v1alpha1_test
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/google/ax/internal/apivalidation"
+	"github.com/google/ax/pkg/apis/v1alpha1"
 	"gopkg.in/yaml.v3"
 )
 
@@ -36,18 +39,19 @@ func TestProductConsumerExamplesMatchTaskContract(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			var task Task
+			var task v1alpha1.Task
 			if err := yaml.Unmarshal(data, &task); err != nil {
 				t.Fatalf("strictly decode %s: %v", path, err)
 			}
-			if err := ValidateTask(&task); err != nil {
-				t.Fatalf("validate %s: %v", path, err)
+			req := &v1alpha1.CreateTaskRequest{Task: &task}
+			if errs := apivalidation.ValidateCreateTaskRequest(context.Background(), req); len(errs) != 0 {
+				t.Fatalf("validate %s: %v", path, errs)
 			}
-			if task.GetApiVersion() != APIVersion || task.GetKind() != KindTask {
+			if task.GetApiVersion() != v1alpha1.APIVersion || task.GetKind() != v1alpha1.KindTask {
 				t.Fatalf("unexpected contract identity %q %q", task.GetApiVersion(), task.GetKind())
 			}
-			if !strings.Contains(task.GetSpec().GetImage(), "@sha256:") {
-				t.Fatalf("consumer image is not immutable: %q", task.GetSpec().GetImage())
+			if !strings.Contains(task.GetSpec().GetProfile().GetImage(), "@sha256:") {
+				t.Fatalf("consumer image is not immutable: %q", task.GetSpec().GetProfile().GetImage())
 			}
 			if task.GetSpec().GetDebug() {
 				t.Fatal("product consumer examples must default debug off")

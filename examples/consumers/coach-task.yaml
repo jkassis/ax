@@ -4,8 +4,13 @@ metadata:
   name: coach-session-example
   atespace: coach-example
 spec:
-  image: registry.example/shinetribe/coach-agent-runtime@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-  command: ["/usr/local/bin/coach-agent-runtime"]
+  profile:
+    image: registry.example/shinetribe/coach-agent-runtime@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    resources:
+      limits:
+        cpu: "1"
+        memory: "2Gi"
+  commands: ["/usr/local/bin/coach-agent-runtime"]
   env:
     - name: PRODUCT_SESSION_ID
       value: "coach-session-example"
@@ -15,15 +20,9 @@ spec:
       value: "opaque-coach-fence"
     - name: MODEL_GATEWAY_BASE_URL
       value: "http://jargate.example.invalid/v1"
-  resources:
-    requests:
-      cpu: "250m"
-      memory: "512Mi"
-    limits:
-      cpu: "1"
-      memory: "2Gi"
-  workspaces:
-    - name: coach-session
-      path: "/workspace/coach"
-      goal: "Prepare the declared coaching workspace"
+  workspace:
+    name: coach-session
+    path: "/workspace/coach"
+  goal:
+    text: "Prepare the declared coaching workspace"
   debug: false

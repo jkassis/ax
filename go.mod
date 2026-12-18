@@ -79,3 +79,5 @@ tool (
 )
 
 replace github.com/agent-substrate/substrate => github.com/jkassis/substrate v0.2.1-0.20260927211427-4f4f4b161aa2
+
+replace go.ate.dev/substrate => github.com/jkassis/substrate v0.2.1-0.20261217231612-2cf614c78772

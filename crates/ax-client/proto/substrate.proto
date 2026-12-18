@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package substrate.ateapi.v1;
+
+message EgressRule {
+  HttpRule http = 1;
+  HttpsRule https = 2;
+  TlsPassthroughRule tls_passthrough = 3;
+}
+
+message HttpRule {
+  repeated string hostnames = 1;
+  Ports ports = 2;
+}
+
+message HttpsRule {
+  repeated string hostnames = 1;
+  Ports ports = 2;
+}
+
+message TlsPassthroughRule {
+  repeated string hostnames = 1;
+  Ports ports = 2;
+}
+
+message Ports {
+  AllPorts all = 1;
+  repeated int32 numbers = 2;
+}
+
+message AllPorts {}

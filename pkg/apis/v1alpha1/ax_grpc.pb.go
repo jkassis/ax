@@ -341,31 +341,31 @@ type AXServer interface {
 type UnimplementedAXServer struct{}
 
 func (UnimplementedAXServer) GetTask(context.Context, *GetTaskRequest) (*Task, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetTask not implemented")
+	return nil, status.Error(codes.Unimplemented, "method GetTask not implemented")
 }
 func (UnimplementedAXServer) ListTasks(context.Context, *ListTasksRequest) (*ListTasksResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListTasks not implemented")
+	return nil, status.Error(codes.Unimplemented, "method ListTasks not implemented")
 }
 func (UnimplementedAXServer) UpdateTask(context.Context, *UpdateTaskRequest) (*Task, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method UpdateTask not implemented")
+	return nil, status.Error(codes.Unimplemented, "method UpdateTask not implemented")
 }
 func (UnimplementedAXServer) CreateTask(context.Context, *CreateTaskRequest) (*Task, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method CreateTask not implemented")
+	return nil, status.Error(codes.Unimplemented, "method CreateTask not implemented")
 }
 func (UnimplementedAXServer) DeleteTask(context.Context, *DeleteTaskRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteTask not implemented")
 }
 func (UnimplementedAXServer) SuspendTask(context.Context, *SuspendTaskRequest) (*Task, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SuspendTask not implemented")
+	return nil, status.Error(codes.Unimplemented, "method SuspendTask not implemented")
 }
 func (UnimplementedAXServer) ResumeTask(context.Context, *ResumeTaskRequest) (*Task, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ResumeTask not implemented")
+	return nil, status.Error(codes.Unimplemented, "method ResumeTask not implemented")
 }
 func (UnimplementedAXServer) GetWorkspace(context.Context, *GetWorkspaceRequest) (*Workspace, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetWorkspace not implemented")
+	return nil, status.Error(codes.Unimplemented, "method GetWorkspace not implemented")
 }
 func (UnimplementedAXServer) ListWorkspaces(context.Context, *ListWorkspacesRequest) (*ListWorkspacesResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListWorkspaces not implemented")
+	return nil, status.Error(codes.Unimplemented, "method ListWorkspaces not implemented")
 }
 func (UnimplementedAXServer) CreateWorkspace(context.Context, *CreateWorkspaceRequest) (*Workspace, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateWorkspace not implemented")
@@ -389,13 +389,13 @@ func (UnimplementedAXServer) DeleteGateway(context.Context, *DeleteGatewayReques
 	return nil, status.Error(codes.Unimplemented, "method DeleteGateway not implemented")
 }
 func (UnimplementedAXServer) GetModel(context.Context, *GetModelRequest) (*Model, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetModel not implemented")
+	return nil, status.Error(codes.Unimplemented, "method GetModel not implemented")
 }
 func (UnimplementedAXServer) ListModels(context.Context, *ListModelsRequest) (*ListModelsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListModels not implemented")
+	return nil, status.Error(codes.Unimplemented, "method ListModels not implemented")
 }
 func (UnimplementedAXServer) UpdateModel(context.Context, *UpdateModelRequest) (*Model, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method UpdateModel not implemented")
+	return nil, status.Error(codes.Unimplemented, "method UpdateModel not implemented")
 }
 func (UnimplementedAXServer) DeleteModel(context.Context, *DeleteModelRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteModel not implemented")
@@ -411,7 +411,7 @@ type UnsafeAXServer interface {
 }
 
 func RegisterAXServer(s grpc.ServiceRegistrar, srv AXServer) {
-	// If the following call pancis, it indicates UnimplementedAXServer was
+	// If the following call panics, it indicates UnimplementedAXServer was
 	// embedded by pointer and is nil.  This will cause panics if an
 	// unimplemented method is ever invoked, so we test this at initialization
 	// time to prevent it from happening at runtime later due to I/O.
@@ -815,22 +815,6 @@ var AX_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ResumeTask",
 			Handler:    _AX_ResumeTask_Handler,
-		},
-		{
-			MethodName: "GetGateway",
-			Handler:    _AX_GetGateway_Handler,
-		},
-		{
-			MethodName: "ListGateways",
-			Handler:    _AX_ListGateways_Handler,
-		},
-		{
-			MethodName: "UpdateGateway",
-			Handler:    _AX_UpdateGateway_Handler,
-		},
-		{
-			MethodName: "DeleteGateway",
-			Handler:    _AX_DeleteGateway_Handler,
 		},
 		{
 			MethodName: "GetWorkspace",

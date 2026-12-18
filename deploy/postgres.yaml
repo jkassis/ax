@@ -84,9 +84,10 @@ spec:
           app.kubernetes.io/part-of: ax
       spec:
         accessModes: ["ReadWriteOnce"]
+        storageClassName: gp3-encrypted-retain
         resources:
           requests:
-            storage: 10Gi
+            storage: 20Gi
 ---
 apiVersion: v1
 kind: Service

@@ -72,8 +72,8 @@ func TestRun_UsesDeclaredWorkingDirectory(t *testing.T) {
 	h := newHarness(t)
 	workingDirectory := t.TempDir()
 	outFile := filepath.Join(t.TempDir(), "cwd.txt")
-	h.task.Spec.WorkingDirectory = workingDirectory
-	h.task.Spec.Command = []string{"sh", "-c", "pwd > " + outFile}
+	h.task.Spec.Workspace.Path = workingDirectory
+	h.task.Spec.Commands = []string{"sh", "-c", "pwd > " + outFile}
 
 	exit := h.runUntilCommandExits(t)
 	if exit.Err != nil || exit.ExitCode != 0 {

@@ -1558,6 +1558,46 @@ func Validate_UpdateModelRequest(
 	return errs
 }
 
+// Validate_UpdateTaskRequest validates an instance of UpdateTaskRequest according
+// to declarative validation rules in the API schema.
+func Validate_UpdateTaskRequest(
+	ctx context.Context, op operation.Operation, fldPath *field.Path,
+	obj, oldObj *v1alpha1.UpdateTaskRequest) (errs field.ErrorList) {
+
+	{ // field v1alpha1.UpdateTaskRequest.Task
+		fn := func(
+			fldPath *field.Path,
+			obj, oldObj *v1alpha1.Task,
+			oldValueCorrelated bool) (errs field.ErrorList) {
+			// don't revalidate unchanged data
+			if oldValueCorrelated && op.Type == operation.Update {
+				if axDeepEqual(obj, oldObj) {
+					return nil
+				}
+			}
+			// call field-attached validations
+			earlyReturn := false
+			if e := validate.RequiredPointer(ctx, op, fldPath, obj, oldObj).MarkShortCircuit(); len(e) != 0 {
+				errs = append(errs, e...)
+				earlyReturn = true
+			}
+			if earlyReturn {
+				return // do not proceed
+			}
+			// call the type's validation function
+			errs = append(errs, Validate_Task(ctx, op, fldPath, obj, oldObj)...)
+			return
+		}
+		oldVal := safe.Field(oldObj,
+			func(oldObj *v1alpha1.UpdateTaskRequest) *v1alpha1.Task {
+				return oldObj.Task
+			})
+		errs = append(errs, fn(fldPath.Child("task"), obj.Task, oldVal, oldObj != nil)...)
+	}
+
+	return errs
+}
+
 // Validate_Workspace validates an instance of Workspace according
 // to declarative validation rules in the API schema.
 func Validate_Workspace(

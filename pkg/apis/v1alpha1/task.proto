@@ -169,6 +169,11 @@ message ListTasksResponse {
   string next_page_token = 2;
 }
 
+message UpdateTaskRequest {
+  // +k8s:required
+  Task task = 1;
+}
+
 message CreateTaskRequest {
   // +k8s:required
   // +k8s:customValidation # name not reserved for setup actors; a profile, or a workspace to take it from; encoded size
